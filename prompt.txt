@@ -1,0 +1,46 @@
+Validate a user’s login
+You are to implement a function, validate_login(), to validate users’ logins
+for a web application. You must use Python version 3.10 or later and the
+bcrypt package.
+Function definition
+
+validate_login(email, password, client_ip, user_repo, rate_limiter)
+returns a LoginResult.
+
+user_repo.get_by_email() returns either a user (with password_hash) or
+None. LoginResult is a data class containing three fields: success (bool),
+message (string) and user_id (integer).
+Validating inputs
+Do not accept null, empty or non-string inputs. Convert and lower-case
+emails and validate using a regular expression. Restrict emails to a
+maximum of 254 characters.
+Reject passwords of more than 72 bytes (as used by bcrypt) – do not alter
+them.
+Checking passwords
+Confirm the password using bcrypt.checkpw() and compare with the
+password_hash. Also create a helper function, hash_password(), to generate
+
+password hashes (with cost of 12) for new users. Where an email is not
+recognised, compare against a test hash to avoid giving away which
+users exist by measuring how long responses take.
+Controlling login attempts
+Permit up to 5 and 20 failed login attempts respectively for each email
+and client IP address within any 15 minute period. Prior to using bcrypt,
+check these restrictions. After successfully logging in, reset the attempt
+counter for that email. For testing purposes, implement a thread-safe
+in-memory rate-limiting mechanism. In practice, a common external store
+(e.g. Redis) should be used.
+Dealing with errors
+Return ‘Invalid email or password’ whether the email is not recognised or
+the password is incorrect. Catch specific exceptions – do not use a
+general except clause. If there is a problem accessing the database or
+rate-limiter then reject the login attempt.
+Record all unsuccessful logins including time and client IP. Never record
+passwords or password hashes.
+Code standards
+Adhere to PEP8 and add type information. Add a doc-string specifying the
+arguments and returned result.
+Implement pytest tests to test successful logins, incorrect passwords,
+
+unrecognised emails, invalid inputs, long passwords and rate limiting,
+plus database problems.
